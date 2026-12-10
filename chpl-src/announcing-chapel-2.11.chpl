@@ -253,6 +253,195 @@ p4.sayHello();
 
   ### GitHub Actions Testing
 
+  ### GitHub Actions CI Developments
+
+  In the 2.11 release cycle, we have made significant improvements to
+  the [GitHub Actions-based CI we set up in
+  2.10](https://chapel-lang.org/blog/posts/announcing-chapel-2.10/#expanded-github-actions-testing).
+  These mostly fall into three areas: improved performance, expanded
+  coverage, and improved usefulness of test results.
+
+#### Improvements to testing performance
+
+  We've started using [`ccache`](https://ccache.dev/) where applicable
+  in our GitHub Actions jobs. `ccache` is a tool that caches
+  compilation results, allowing them to be reused when the same
+  compilation is done again. Since we have many jobs which compile
+  `chpl`, and in the great majority of cases (whether on a PR or a
+  nightly run) only a small portion of compiler code is changed, we
+  can potentially save a lot of time by avoiding unneccessary
+  recompilations. [Experimentally, we found this saves us 8-10
+  minutes](https://github.com/chapel-lang/chapel/pull/29502) on most
+  jobs that compile `chpl` -- that is, most jobs. This is most
+  noticeable in reducing the time PRs spend in pre-merge testing in
+  the merge queue, as well as in shortening the feedback loop on
+  per-commit runs from ~20 to ~10 minutes.
+
+  After merging in the use of `ccache`, we soon noticed that the
+  performance gains observed on that PR were mostly absent from future
+  runs. The problem was in how we managed caching (in GA) the
+  compilation results saved by `ccache` in `~/.ccache`; despite high
+  hit rates in restoring that directory, `ccache` itself was getting
+  almost no hits in a typical run.  We resolved this by making two
+  changes:
+
+  1. Adjusting our GA cache keys to keep a separate entry for the
+     `~/.ccache` of each job. Without this, each job relied on the
+     cached results saved from the most recently run job, which was
+     almost never the same job and rarely even one where cache results
+     could apply (i.e., same OS, compiler, and configuration).
+
+  2. Changing to only write updated caches in nightly runs (which run
+     against `main`), while still reading the cache on every
+     run. Since [GA caches are scoped by
+     branch](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache),
+     only caches from runs on the `main` branch can be re-used in
+     other runs anyways; savings results from PR runs caused those to
+     be evicted, by caches which could not be used in other runs
+     anyways.
+
+  These changes finally brought the performance improvements expected
+  from using `ccache` to all our runs. Additionally, change (2)
+  improved the hit rate for other uses of caching in our GA jobs. We
+  rely on caching of dependencies that need to be downloaded and
+  installed over the network, which are a source of unreliability and
+  a big time sink. Fixing our cache strategy finally made that caching
+  effective, making runs that install external dependencies faster and
+  more reliable.
+
+  We were also able to significantly improve the time taken by our
+  paratest jobs.  These are responsible for the majority of our test
+  coverage and are the "long pole in the tent" of pre-merge
+  testing. They work by splitting up a target test directory (often
+  the entire test suite under `test/`) into subdirectories that can be
+  run independently, then kicking off parallel child jobs for each
+  directory. We made the following improvements:
+
+  - Allowed batching multiple test dirs into a single child job,
+    reducing overhead for shorter-running tests. This includes a
+    mechanism for saving the time taken by each dir, so work can be
+    spread out heuristically to prevent long tails.
+
+  - Applying our existing mechanism of splitting large test
+    directories into subdirs (which can then be divided across child
+    jobs) to more directories.
+
+  - Kicking off child jobs that contain more tests earlier. This means
+    when we don't have enough runners for every child job to run in
+    parallel, we avoid starting a big job late into the run and
+    creating a long tail.
+
+  - Enabled running directories with custom `sub_test` files in
+    parallel.  Previously we conservatively ran all ~30 of these in
+    serial at the start of the run, in case they could have child
+    directories that depend on the parent making some changes to the
+    environment or filesystem first. We were able to loosen this
+    restriction by manually verifying that this was not relied on
+    except in the case of child dirs with their own custom
+    `sub_test`s, making those illegal via fatal error in `start_test`,
+    and refactoring all existing ones away.
+
+  #### Expanded test coverage
+
+  We greatly expanded the test coverage of our GitHub Actions
+  workflows. Most of the additions were new paratest jobs; we now have
+  31 such configs, up from 4 in 2.10. These new configs cover a wide
+  range of Chapel features and support, including different
+  communication layers, compiler configurations, and runtime
+  options. We also expanded the number of tests run within many
+  existing configurations to ensure broader coverage. Notabaly, we've
+  also added minimal testing of our slurm launchers and full simulated
+  GPU testing, configs we previously assumed would not be possible to
+  replicate in GA. The new GPU CI configs test Chapel's CUDA and ROCm
+  codeg eneration and runtime support, without requiring real GPU
+  resources. Additionally, we've added basic testing of supported
+  FreeBSD versions and 32-bit Linux in VMs. As of the 2.11 release,
+  our GA suite's coverage is essentially equivalent to that of the
+  long-running internal CI system the project has historically relied
+  on.
+
+  We also added testing that Chapel's supporting Python scripting
+  (such as printchplenv) works on all Python versions back to the
+  minimum we claim to support (currently 3.5). This was previously a
+  gap in our testing, and revealed several backwards compatibility
+  issues that we've now resolved.
+
+  #### More useful testing and results
+
+  We spent a great deal of effort improving our testing infastrucure
+  to make it more usable and reliable. One of the ways we did this was
+  improve the reporting of failures, making it easier for developers
+  to understand what went wrong.
+
+  We have a great deal of tests that take too long to run on each PR
+  and so run each night. On failures, a nightly report shows up on
+  https://chapel.discourse.group/c/notifications/nightly-testing/.
+  Previously, this report just looked like a list of failures, which
+  links to the corresponding jobs. Diagnosing what the problem was
+  could be quite painful and required navigating through many pages of
+  logs to understand the root cause.
+
+  ![OldEmail](./OldEmail.png)
+
+  One of the ways we improved the report was by showing the actual
+  failures directly in the email. Combined with also showing the PRs
+  merged since the last CI run, developers can quickly identify the
+  breaking change and take appropriate action.
+
+  ![FailuresAndPRs](./FailuresAndPRs2.png)
+
+  If more detail on the exact nature of the failure is needed,
+  developers can still open up the logs and investigate further. We
+  added direct parsing of the logs to highlight exactly the failing
+  tests, for example this failure was caused by a codegen issue that
+  only surfaces when GCC is the backend compiler.
+
+  ![FullFailure](./FullFailure2.png)
+
+  Not all failures are developer created. Some failures can come from
+  factors outside of our control, like network connectibity issues,
+  resource limitations, or infrastructure failures. These are
+  typically harder to diagnose, but we expanded the test report to
+  help developers quickly identify and disregard such failures.
+
+  ![OOM1](./OOM1.png)
+
+  ![TimeLimit](./TimeLimit.png)
+
+
+  Another way to improve nightly tests is to make sure, as much as
+  possible, failures never even make it onto main. Ideally, the entire
+  CI would run before any change can be checked in. However, thats not
+  practical given the large amount of tests we have, so we run a
+  focused subset of tests on each PR to catch obvious issues early. We
+  greatly expanded these tests to cover many of the common failure
+  scenarios. Pre-merge testing now covers a significant portion of the
+  test suite and covers many portability configurations, which
+  prevents most errors from making it onto main.
+
+  ![MergeQueue](./MergeQueue.png)
+
+  Pre-merge testing now checks all 3 supported communication layers,
+  both compiler backends, basic GPU testing, full OS portability, all
+  supported GCC/LLVM compiler versions, and more.
+
+  Since we now gate merging changes based on the success of tests, it
+  is essential that testing is robust. Soradic failures create noise
+  and can block development. Even when primarily only running nightly
+  tests, sporadic errors are annoying and can cause developers to
+  mistakenly disregard legitimate issues. Chapel has had many such
+  sporadic failures in the past, but the resource constrained GitHub
+  Actions environment made many such failures more prevalent and
+  pre-merge testing turned it into a real blocking issue. To this end,
+  we invested significant effort into identifying and mitigating
+  sources of sporadic failures. This included many infastructure
+  related tricks, like caching remote dependencies to avoid network
+  issues, but also many real bug fixes for underlying causes of
+  sporadic failures, like race conditions in the test suite and core
+  Chapel libraries/runtimes.
+
+  All of this results in the new release being even more robust and
+  reliable for developers and users alike!
 
 
   ### For More Information
