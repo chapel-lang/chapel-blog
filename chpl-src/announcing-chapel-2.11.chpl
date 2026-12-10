@@ -1,9 +1,12 @@
 // Announcing Chapel 2.11, our 20th anniversary release!
 // authors: ["David Longnecker", "Jade Abraham", "Anna Rift", "Ben Harshbarger", "Brad Chamberlain"]
 // summary: "Highlights of the December 2026 release of Chapel 2.11, our 20th anniversary release!"
-// tags: ["Language Features", "DevOps"]
+// tags: ["Libraries", "DevOps"]
 // series: ["Release Announcements"]
 // date: 2026-12-10
+// featured: true
+// weight: 3
+
 /*
 
   Today, the Chapel developer community is proud to announce the
@@ -328,7 +331,7 @@ p4.sayHello();
   `chpl`, and in the great majority of cases—whether on a pull request
   (PR) or a nightly run—only a small portion of compiler code is
   changed, we can potentially save a lot of time by avoiding
-  unneccessary recompilations. [Experimentally, we found this saves us
+  unnecessary recompilations. [Experimentally, we found this saves us
   8–10 minutes](https://github.com/chapel-lang/chapel/pull/29502) on
   most jobs that compile `chpl`---that is, most jobs. This is most
   noticeable in reducing the time PRs spend in pre-merge testing in
@@ -420,7 +423,7 @@ p4.sayHello();
   options. We also expanded the number of tests run within many
   existing configurations to ensure broader coverage.
 
-  Notabaly, we've also added minimal testing of our Slurm launchers
+  Notably, we've also added minimal testing of our Slurm launchers
   and full simulated GPU testing, configurations we previously assumed
   would not be possible to replicate in GA. The new GPU CI
   configurations test Chapel's CUDA and ROCm code generation and
@@ -439,7 +442,7 @@ p4.sayHello();
 
   #### More Useful Testing and Results
 
-  We spent a great deal of effort improving our testing infastrucure
+  We spent a great deal of effort improving our testing infastructure
   to make it more usable and reliable. One of the ways we did this was
   by improving the reporting of failures, making it easier for
   developers to understand what went wrong.
@@ -451,7 +454,7 @@ p4.sayHello();
   Previously, this report just looked like a list of failures, with
   links to the corresponding jobs:
 
-  ![OldEmail](./OldEmail.png)
+  {{< figure class="fullwide" src="OldEmail.png" >}}
 
   Diagnosing the problem's source could be quite painful and required
   navigating through many pages of logs to understand the root cause.
@@ -464,7 +467,7 @@ p4.sayHello();
   of the PRs merged since the last CI run, enabling developers to
   quickly identify the breaking change and take appropriate action:
 
-  ![FailuresAndPRs](./FailuresAndPRs.png)
+  {{< figure class="fullwide" src="FailuresAndPRs.png" >}}
 
   If more detail on the exact nature of the failure is needed,
   developers can still open up the GitHub logs and investigate
@@ -472,7 +475,7 @@ p4.sayHello();
   the failing tests.  For example this failure was caused by a codegen
   issue that only surfaces when GCC is the backend compiler:
 
-  ![FullFailure](./FullFailure.png)
+  {{< figure class="fullwide" src="FullFailure.png" >}}
 
   Not all failures are developer-created. Some failures can come from
   factors outside our control, like network connectivity issues,
@@ -480,10 +483,9 @@ p4.sayHello();
   typically harder to diagnose, but we expanded the test report to
   help developers quickly identify and disregard such failures.
 
-  ![OOM1](./OOM1.png)
+  {{< figure class="fullwide" src="OOM.png" >}}
 
-  ![TimeLimit](./TimeLimit.png)
-
+  {{< figure class="fullwide" src="TimeLimit.png" >}}
 
   Another way to improve nightly tests is to make sure that, to the
   extent possible, failures never even make it onto `main`. Ideally,
@@ -496,7 +498,7 @@ p4.sayHello();
   portion of the test suite and many portability configurations, which
   prevents most errors from making it onto `main`.
 
-  ![MergeQueue](./MergeQueue.png)
+  {{< figure class="fullwide" src="MergeQueue.png" >}}
 
   Pre-merge testing now checks all three supported communication
   layers, both compiler back-ends, basic GPU testing, full OS
