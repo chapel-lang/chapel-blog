@@ -1,6 +1,6 @@
 // Announcing Chapel 2.11, our 20th anniversary release!
 // authors: ["David Longnecker", "Jade Abraham", "Anna Rift", "Ben Harshbarger", "Brad Chamberlain"]
-// summary: "Highlights of the December 2026 release of Chapel 2.11"
+// summary: "Highlights of the December 2026 release of Chapel 2.11, our 20th anniversary release!"
 // tags: ["Language Features", "DevOps"]
 // series: ["Release Announcements"]
 // date: 2026-12-10
@@ -460,7 +460,7 @@ p4.sayHello();
   of the PRs merged since the last CI run, enabling developers to
   quickly identify the breaking change and take appropriate action.
 
-  ![FailuresAndPRs](./FailuresAndPRs2.png)
+  ![FailuresAndPRs](./FailuresAndPRs.png)
 
   If more detail on the exact nature of the failure is needed,
   developers can still open up the GitHub logs and investigate
@@ -468,7 +468,7 @@ p4.sayHello();
   the failing tests.  For example this failure was caused by a codegen
   issue that only surfaces when GCC is the backend compiler:
 
-  ![FullFailure](./FullFailure2.png)
+  ![FullFailure](./FullFailure.png)
 
   Not all failures are developer-created. Some failures can come from
   factors outside of our control, like network connectivity issues,
