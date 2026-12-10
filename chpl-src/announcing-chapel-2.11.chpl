@@ -7,7 +7,7 @@
 /*
 
   Today, the Chapel developer community is proud to announce the
-  release of Chapel 2.11.  This version represents a _huge_ milestone
+  release of Chapel 2.11.  This version represents a major milestone
   for the community, as it represents twenty years of open-source
   Chapel releases.
 
@@ -15,33 +15,35 @@
 
   Our first open-source release of Chapel was version 0.4, made
   available on December 15, 2006.  Though the core parallel features
-  in that release are the same ones that anchor the language today,
-  the implementation was [still in its
+  in that release are the same ones that sustain the language today,
+  their implementation was [still in its
   infancy](https://github.com/chapel-lang/chapel/tree/75ccaa6d49f3cf2bc710de544a6341421c2cfd2a),
   not yet supporting multiple locales or distributed memory runs,
   which were still over a year away.  The core sequential language
-  features were also simplistic and impoverished compared to what they
-  became, where credit goes to the continual and excellent feedback
-  from our users.  Version 0.4 predated so many key advances that feel
-  fundamental today, from Chapel's performance testing suite, to its
-  website, online documentation, use of LLVM, logos, swag, CHIUW and
-  ChapelCon, use of `git` and GitHub, modern CI, social media
-  accounts, HPSF membership, tooling, and so many other things over
-  the intervening two decades.
+  features were also simplistic and impoverished compared to what
+  they've become, where a great deal of credit goes to our users for
+  their ongoing, excellent feedback.  Version 0.4 predated so many key
+  advances that feel fundamental to Chapel releases today, from
+  nightly performance testing, to online documentation; the use of
+  LLVM, `git`, and GitHub; modern CI; Homebrew, Spack and Docker
+  formulas; Linux packages; [HPSF
+  membership](https://hpsf.io/blog/2025/hpsf-welcomes-chapel/);
+  [developer tools]({{< relref "tags/tools" >}}); and so many other
+  things over the intervening two decades.
 
   As noted in Brad's recent [_Reflections on 30 Years of HPC
-  Programming..._]({{<relref 30years>}}) article, the parallel
-  hardware landscape has changed significantly over Chapel's lifetime,
-  and we strongly believe that the project's {{< sidenote "right"
+  Programming_]({{<relref 30years>}}) article, the parallel hardware
+  landscape has changed significantly over Chapel's lifetime, and we
+  strongly believe that the project's {{< sidenote "right"
   "core philosophies" -5 >}}Things like expressing parallelism and
   locality distinctly from each other and the target hardware,
   supporting a post-SPMD global view of parallelism, using lexical
   scoping to implement its global partitioned namespace, and
   supporting arbitrary mixtures of data and task
   parallelism.{{</sidenote>}}, as established by David Callahan and
-  other founding members are a large part of its longevity.  We're so
+  other founding members, are a large part of its adaptability.  We're
   very grateful to the [200+
-  contributors](https://github.com/chapel-lang/chapel/blob/release/2.10/CONTRIBUTORS.md)
+  contributors](https://github.com/chapel-lang/chapel/blob/release/2.11/CONTRIBUTORS.md)
   who have helped Chapel achieve its current status and capabilities
   over this time, and for enabling [users from such diverse
   backgrounds]({{<relref "series/7-questions-for-chapel-users" >}}) to
@@ -51,20 +53,21 @@
 
   ### But Enough About the Past...
 
-  Chapel 2.11 focuses on improvements to Chapel's language features,
-  compiler, development process, and release formats.  As always, you
-  can [download and install](https://chapel-lang.org/download/) the
-  new release in a {{<sidenote "right" "variety of formats" -2>}}Please
-  note that some release formats may not yet be available at time of
+  Today's Chapel 2.11 release focuses on improvements to Chapel's
+  language features, compiler, development process, and release
+  formats.  As always, you can [download and
+  install](https://chapel-lang.org/download/) the new release in a
+  {{<sidenote "right" "variety of formats" -2>}}Please note that some
+  release formats may not yet be available at time of
   publication.{{</sidenote>}}, including Spack, Homebrew, various
   Linux package managers, Docker, and source tarballs.
 
-  This article focuses on a pair of Chapel 2.11 highlights:
+  This article focuses on a pair of highlights in Chapel 2.11:
 
-  * Advances in Chapel's recent features for [dynamically
+  * Advances in recent features for [dynamically
     loading](#dynamic-loading-improvements) parallel Chapel libraries
 
-  * Improvements to [Chapel's GitHub Actions-based
+  * Improvements to [our GitHub Actions-based
     testing](#github-actions-testing) in support of community
     developers
 
@@ -80,17 +83,17 @@
   * Improved support for interoperating with external C macros and
     routines
 
-  * Additional configurations and their documentation for Chapel's
-    Linux packages
+  * Additional configurations in Chapel Linux packages and
+    documentation thereof
 
-  * Documentation for the new support for Chapel in Pulsar (not
-    part of this release)
+  * Documentation for new support for Chapel in Pulsar ([released
+    separately](https://packages.pulsar-edit.dev/packages/pulsar-ide-chapel))
 
   For further details on these, and other, changes in Chapel 2.11,
   please see its
   [CHANGES.md](https://github.com/chapel-lang/chapel/blob/release/2.11/CHANGES.md)
   file.  And as always, a big thanks to [everyone who
-  contributed](https://github.com/chapel-lang/chapel/blob/release/2.10/CONTRIBUTORS.md)
+  contributed](https://github.com/chapel-lang/chapel/blob/release/2.11/CONTRIBUTORS.md)
   to version 2.11!
 
 
@@ -110,7 +113,7 @@
 
   * Dynamically loaded Chapel programs are now rejected at load time
     if their build configurations do not match that of the host
-    program or the Chapel runtime
+    program or Chapel runtime
 
   The rest of this section illustrates these changes with an example.
 
