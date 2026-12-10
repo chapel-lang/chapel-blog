@@ -1,4 +1,4 @@
-// Announcing Chapel 2.11!
+// Announcing Chapel 2.11, our 20th anniversary release!
 // authors: ["David Longnecker", "Jade Abraham", "Anna Rift", "Brad Chamberlain"]
 // summary: "Highlights of the December 2026 release of Chapel 2.11"
 // tags: ["Language Features", "DevOps"]
@@ -6,37 +6,91 @@
 // date: 2026-12-10
 /*
 
-  The Chapel developer community is pleased to announce the release of
-  Chapel 2.11!  This winter's release focuses on improvements to
-  TODO...
-  language features as well as moving a lot of Chapel testing into the
-  public in support of open-source community developers.  As always,
-  you can [download and install](https://chapel-lang.org/download/)
-  the new release in a {{<sidenote "right" 
-  "variety of formats">}}Please note that some release formats may not
-  yet be available at time of publication.{{</sidenote>}}, including
-  Spack, Homebrew, various Linux package managers, Docker, and source
-  tarballs.
+  Today, the Chapel developer community is proud to announce the
+  release of Chapel 2.11.  This version represents a _huge_ milestone
+  for the community, as it represents twenty years of open-source
+  Chapel releases.
 
-  This article will summarize a pair of Chapel 2.11's highlights:
+  ### 20 Years of Chapel Releases (Briefly)
+
+  Our first open-source release of Chapel was version 0.4, made
+  available on December 15, 2006.  Though the core parallel features
+  in that release are the same ones that bolster the language today,
+  the implementation was [still in its
+  infancy](https://github.com/chapel-lang/chapel/tree/75ccaa6d49f3cf2bc710de544a6341421c2cfd2a),
+  not yet supporting multiple locales and distributed memory runs
+  (still more than a year away).  The core sequential language
+  features were also simplistic and impoverished compared to what they
+  are today, thanks in large part to continual and excellent feedback
+  from our users.  Version 0.4 predated so many key changes, such as
+  Chapel's performance testing suite, its website, online
+  documentation, use of LLVM, logo, social media accounts, use of
+  `git` and GitHub, modern CI, HPSF membership, tooling, and so many
+  other advances that have taken place over the intervening two
+  decades.
+
+  As noted in Brad's recent [_Reflections on 30 Years of HPC
+  Programming..._]({{<relref 30years>}}) article, the parallel
+  hardware landscape has changed significantly over Chapel's lifetime,
+  and we strongly believe that the project's {{< sidenote "right"
+  "core philosophies" >}}Things like expressing parallelism and
+  locality distinctly from each other and the target hardware,
+  supporting a post-SPMD global view of parallelism, using lexical
+  scoping to implement its global partitioned namespace, and
+  supporting arbitrary mixtures of data and task
+  parallelism.{{</sidenote>}}, as established by David Callahan and
+  other founding members are a large part of its longevity.  We're so
+  very grateful to the [200+
+  contributors](https://github.com/chapel-lang/chapel/tree/75ccaa6d49f3cf2bc710de544a6341421c2cfd2a)
+  who have helped Chapel achieve its current status and capabilities
+  over this time, and for enabling [users from such diverse
+  backgrounds]({{<relref "series/7-questions-for-chapel-users" >}}) to
+  express their computations productively.  Your contributions truly
+  demonstrate the strength of being an open-source project.
+
+
+  ### But Enough About the Past...
+
+  Chapel 2.11 focuses on improvements to Chapel's language features,
+  compiler, development process, and release formats.  As always, you
+  can [download and install](https://chapel-lang.org/download/) the
+  new release in a {{<sidenote "right" "variety of formats">}}Please
+  note that some release formats may not yet be available at time of
+  publication.{{</sidenote>}}, including Spack, Homebrew, various
+  Linux package managers, Docker, and source tarballs.
+
+  This article focuses on a pair of Chapel 2.11 highlights:
 
   * Improvements to Chapel's recent features for dynamically loading
     distributed-memory parallel libraries written in Chapel
 
   * Further improvements to [Chapel's GitHub Actions-based
     testing](#expanded-github-actions-testing) in support of community
-    developers and contributors
+    developers
 
   Other notable highlights of Chapel 2.11 not covered in this article
   include:
 
-  * TODO
+  * support for LLVM 23 as Chapel's preferred back-end
 
-  For a far more complete list of improvements in Chapel 2.11, see its
+  * improved compile times for user programs
+
+  * support for GPU computing using ROCm 10 and CUDA 13
+
+  * improved support for interoperating with external C macros and
+    routines
+
+  * additional configurations and their documentation for Chapel's
+    Linux packages
+
+  * documentation for the new support for Chapel in Pulsar (not
+    included within the release itself
+
+  For further details on these, and other, changes in Chapel 2.11,
+  please see its
   [CHANGES.md](https://github.com/chapel-lang/chapel/blob/release/2.11/CHANGES.md)
-  file.  And as always, a big thanks to [everyone who
-  contributed](https://github.com/chapel-lang/chapel/blob/release/2.11/CONTRIBUTORS.md)
-  to version 2.11!
+  file.  And as always, a big thanks to [everyone who contributed] to
+  version 2.11!
 
 
   ### Dynamic Loading Improvements
@@ -59,7 +113,7 @@
 
   The rest of this section illustrates these changes with an example.
 
-  #### Creating a Sample Library Using Classes
+  #### Creating a Sample Library
 
   Suppose we have a base class and a derived class that we want to
   utilize in the code of both a dynamic library and a host
@@ -107,7 +161,7 @@
   ```
 
 
-  #### Loading Our Library Using the New API
+  #### Loading the Library
 
   Now let's write an application to use the library above.  We start
   by using the `Common` module to get the definitions of the classes,
@@ -156,7 +210,7 @@ const prepareClass = lib.retrieve('prepareClass', prepareClassType),
 
 /*
 
-  #### Using Classes Across Program Boundaries
+  #### Using Classes Across Programs
 
   Since both the library and the application have access to the class
   definitions, it's possible to create an instance of the class in one
@@ -207,7 +261,7 @@ p4.sayHello();
 
 /*
 
-  #### Compiling and Running the Application
+  #### Compiling and Running the App
 
   Now that we've got our application written, we can compile it:
 
@@ -261,7 +315,7 @@ p4.sayHello();
   These mostly fall into three areas: improved performance, expanded
   coverage, and improved usefulness of test results.
 
-#### Improvements to testing performance
+  #### Improvements to Performance
 
   We've started using [`ccache`](https://ccache.dev/) where applicable
   in our GitHub Actions jobs. `ccache` is a tool that caches
@@ -341,7 +395,7 @@ p4.sayHello();
     `sub_test`s, making those illegal via fatal error in `start_test`,
     and refactoring all existing ones away.
 
-  #### Expanded test coverage
+  #### Expanded Test Coverage
 
   We greatly expanded the test coverage of our GitHub Actions
   workflows. Most of the additions were new paratest jobs; we now have
@@ -366,7 +420,7 @@ p4.sayHello();
   gap in our testing, and revealed several backwards compatibility
   issues that we've now resolved.
 
-  #### More useful testing and results
+  #### More Useful Testing and Results
 
   We spent a great deal of effort improving our testing infastrucure
   to make it more usable and reliable. One of the ways we did this was
