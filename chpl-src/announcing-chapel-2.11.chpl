@@ -15,25 +15,24 @@
 
   Our first open-source release of Chapel was version 0.4, made
   available on December 15, 2006.  Though the core parallel features
-  in that release are the same ones that bolster the language today,
+  in that release are the same ones that anchor the language today,
   the implementation was [still in its
   infancy](https://github.com/chapel-lang/chapel/tree/75ccaa6d49f3cf2bc710de544a6341421c2cfd2a),
-  not yet supporting multiple locales and distributed memory runs
-  (still more than a year away).  The core sequential language
+  not yet supporting multiple locales or distributed memory runs,
+  which were still over a year away.  The core sequential language
   features were also simplistic and impoverished compared to what they
-  are today, thanks in large part to continual and excellent feedback
-  from our users.  Version 0.4 predated so many key changes, such as
-  Chapel's performance testing suite, its website, online
-  documentation, use of LLVM, logo, social media accounts, use of
-  `git` and GitHub, modern CI, HPSF membership, tooling, and so many
-  other advances that have taken place over the intervening two
-  decades.
+  became, where credit goes to the continual and excellent feedback
+  from our users.  Version 0.4 predated so many key advances that feel
+  fundamental today, from Chapel's performance testing suite, to its
+  website, online documentation, use of LLVM, logos, swag, social
+  media accounts, use of `git` and GitHub, modern CI, HPSF membership,
+  tooling, and so many other things over the intervening two decades.
 
   As noted in Brad's recent [_Reflections on 30 Years of HPC
   Programming..._]({{<relref 30years>}}) article, the parallel
   hardware landscape has changed significantly over Chapel's lifetime,
   and we strongly believe that the project's {{< sidenote "right"
-  "core philosophies" >}}Things like expressing parallelism and
+  "core philosophies" -5 >}}Things like expressing parallelism and
   locality distinctly from each other and the target hardware,
   supporting a post-SPMD global view of parallelism, using lexical
   scoping to implement its global partitioned namespace, and
@@ -41,7 +40,7 @@
   parallelism.{{</sidenote>}}, as established by David Callahan and
   other founding members are a large part of its longevity.  We're so
   very grateful to the [200+
-  contributors](https://github.com/chapel-lang/chapel/tree/75ccaa6d49f3cf2bc710de544a6341421c2cfd2a)
+  contributors](https://github.com/chapel-lang/chapel/blob/release/2.10/CONTRIBUTORS.md)
   who have helped Chapel achieve its current status and capabilities
   over this time, and for enabling [users from such diverse
   backgrounds]({{<relref "series/7-questions-for-chapel-users" >}}) to
@@ -54,43 +53,44 @@
   Chapel 2.11 focuses on improvements to Chapel's language features,
   compiler, development process, and release formats.  As always, you
   can [download and install](https://chapel-lang.org/download/) the
-  new release in a {{<sidenote "right" "variety of formats">}}Please
+  new release in a {{<sidenote "right" "variety of formats" -2>}}Please
   note that some release formats may not yet be available at time of
   publication.{{</sidenote>}}, including Spack, Homebrew, various
   Linux package managers, Docker, and source tarballs.
 
   This article focuses on a pair of Chapel 2.11 highlights:
 
-  * Improvements to Chapel's recent features for dynamically loading
-    distributed-memory parallel libraries written in Chapel
+  * Advances in Chapel's recent features for [dynamically
+    loading](#dynamic-loading-improvements) parallel Chapel libraries
 
-  * Further improvements to [Chapel's GitHub Actions-based
-    testing](#expanded-github-actions-testing) in support of community
+  * Improvements to [Chapel's GitHub Actions-based
+    testing](#github-actions-testing) in support of community
     developers
 
   Other notable highlights of Chapel 2.11 not covered in this article
   include:
 
-  * support for LLVM 23 as Chapel's preferred back-end
+  * Support for LLVM 23 as Chapel's preferred back-end
 
-  * improved compile times for user programs
+  * Improved compile times for user programs
 
-  * support for GPU computing using ROCm 10 and CUDA 13
+  * Support for GPU computing using ROCm 10 and CUDA 13
 
-  * improved support for interoperating with external C macros and
+  * Improved support for interoperating with external C macros and
     routines
 
-  * additional configurations and their documentation for Chapel's
+  * Additional configurations and their documentation for Chapel's
     Linux packages
 
-  * documentation for the new support for Chapel in Pulsar (not
-    included within the release itself
+  * Documentation for the new support for Chapel in Pulsar (not
+    part of this release)
 
   For further details on these, and other, changes in Chapel 2.11,
   please see its
   [CHANGES.md](https://github.com/chapel-lang/chapel/blob/release/2.11/CHANGES.md)
-  file.  And as always, a big thanks to [everyone who contributed] to
-  version 2.11!
+  file.  And as always, a big thanks to [everyone who
+  contributed](https://github.com/chapel-lang/chapel/blob/release/2.10/CONTRIBUTORS.md)
+  to version 2.11!
 
 
   ### Dynamic Loading Improvements
