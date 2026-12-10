@@ -1,5 +1,5 @@
 // Announcing Chapel 2.11, our 20th anniversary release!
-// authors: ["David Longnecker", "Jade Abraham", "Anna Rift", "Brad Chamberlain"]
+// authors: ["David Longnecker", "Jade Abraham", "Anna Rift", "Ben Harshbarger", "Brad Chamberlain"]
 // summary: "Highlights of the December 2026 release of Chapel 2.11"
 // tags: ["Language Features", "DevOps"]
 // series: ["Release Announcements"]
@@ -24,9 +24,10 @@
   became, where credit goes to the continual and excellent feedback
   from our users.  Version 0.4 predated so many key advances that feel
   fundamental today, from Chapel's performance testing suite, to its
-  website, online documentation, use of LLVM, logos, swag, social
-  media accounts, use of `git` and GitHub, modern CI, HPSF membership,
-  tooling, and so many other things over the intervening two decades.
+  website, online documentation, use of LLVM, logos, swag, CHIUW and
+  ChapelCon, use of `git` and GitHub, modern CI, social media
+  accounts, HPSF membership, tooling, and so many other things over
+  the intervening two decades.
 
   As noted in Brad's recent [_Reflections on 30 Years of HPC
   Programming..._]({{<relref 30years>}}) article, the parallel
@@ -307,31 +308,33 @@ p4.sayHello();
 
   ### GitHub Actions Testing
 
-  ### GitHub Actions CI Developments
-
   In the 2.11 release cycle, we have made significant improvements to
-  the [GitHub Actions-based CI we set up in
+  the [GitHub Actions-based CI we established in
   2.10](https://chapel-lang.org/blog/posts/announcing-chapel-2.10/#expanded-github-actions-testing).
-  These mostly fall into three areas: improved performance, expanded
-  coverage, and improved usefulness of test results.
+  These efforts mostly fall into three areas: improved performance,
+  expanded coverage, and improved usefulness of test results.  All
+  have been undertaken to improve the quality and coverage of our
+  testing in support of community developers and users.
 
   #### Improvements to Performance
 
   We've started using [`ccache`](https://ccache.dev/) where applicable
-  in our GitHub Actions jobs. `ccache` is a tool that caches
-  compilation results, allowing them to be reused when the same
-  compilation is done again. Since we have many jobs which compile
-  `chpl`, and in the great majority of cases (whether on a PR or a
-  nightly run) only a small portion of compiler code is changed, we
-  can potentially save a lot of time by avoiding unneccessary
-  recompilations. [Experimentally, we found this saves us 8-10
-  minutes](https://github.com/chapel-lang/chapel/pull/29502) on most
-  jobs that compile `chpl` -- that is, most jobs. This is most
+  in our GitHub Actions (GA) jobs. `ccache` is a tool that caches
+  compilation results, allowing them to be reused when a given
+  compilation is repeated. Since we have many jobs that compile
+  `chpl`, and in the great majority of cases—whether on a pull request
+  (PR) or a nightly run—only a small portion of compiler code is
+  changed, we can potentially save a lot of time by avoiding
+  unneccessary recompilations. [Experimentally, we found this saves us
+  8–10 minutes](https://github.com/chapel-lang/chapel/pull/29502) on
+  most jobs that compile `chpl`---that is, most jobs. This is most
   noticeable in reducing the time PRs spend in pre-merge testing in
   the merge queue, as well as in shortening the feedback loop on
   per-commit runs from ~20 to ~10 minutes.
 
-  After merging in the use of `ccache`, we soon noticed that the
+  {{< details summary="(**However, that first attempt didn't quite succeed... read on for details)**" >}}
+
+  After merging the use of `ccache`, we soon noticed that the
   performance gains observed on that PR were mostly absent from future
   runs. The problem was in how we managed caching (in GA) the
   compilation results saved by `ccache` in `~/.ccache`; despite high
@@ -363,59 +366,69 @@ p4.sayHello();
   effective, making runs that install external dependencies faster and
   more reliable.
 
+  {{</details>}}
+
   We were also able to significantly improve the time taken by our
   paratest jobs.  These are responsible for the majority of our test
   coverage and are the "long pole in the tent" of pre-merge
   testing. They work by splitting up a target test directory (often
   the entire test suite under `test/`) into subdirectories that can be
   run independently, then kicking off parallel child jobs for each
-  directory. We made the following improvements:
+  directory.
 
-  - Allowed batching multiple test dirs into a single child job,
+  {{< details summary="**(Click here for details on what was done)**" >}}
+
+  During this release cycle, we made the following improvements to
+  parallel testing:
+
+  - Batching multiple test directories into a single child job,
     reducing overhead for shorter-running tests. This includes a
-    mechanism for saving the time taken by each dir, so work can be
-    spread out heuristically to prevent long tails.
+    mechanism for saving the time taken by each directory, so work can
+    be spread out heuristically to prevent long tails.
 
   - Applying our existing mechanism of splitting large test
-    directories into subdirs (which can then be divided across child
-    jobs) to more directories.
+    directories into subdirectories (which can then be divided across
+    child jobs) to additional directories.
 
   - Kicking off child jobs that contain more tests earlier. This means
     when we don't have enough runners for every child job to run in
-    parallel, we avoid starting a big job late into the run and
-    creating a long tail.
+    parallel, we avoid starting a big job late in the run and creating
+    a long tail.
 
-  - Enabled running directories with custom `sub_test` files in
+  - Enabling running directories with custom `sub_test` files in
     parallel.  Previously we conservatively ran all ~30 of these in
     serial at the start of the run, in case they could have child
     directories that depend on the parent making some changes to the
-    environment or filesystem first. We were able to loosen this
-    restriction by manually verifying that this was not relied on
-    except in the case of child dirs with their own custom
+    environment or file system first. We were able to loosen this
+    restriction by manually verifying that this was not relied upon
+    except in the case of child directories with their own custom
     `sub_test`s, making those illegal via fatal error in `start_test`,
     and refactoring all existing ones away.
+
+  {{< /details >}}
 
   #### Expanded Test Coverage
 
   We greatly expanded the test coverage of our GitHub Actions
   workflows. Most of the additions were new paratest jobs; we now have
-  31 such configs, up from 4 in 2.10. These new configs cover a wide
-  range of Chapel features and support, including different
+  31 such configurations, up from 4 in 2.10. These new cases cover a
+  wide range of Chapel features and support, including different
   communication layers, compiler configurations, and runtime
   options. We also expanded the number of tests run within many
-  existing configurations to ensure broader coverage. Notabaly, we've
-  also added minimal testing of our slurm launchers and full simulated
-  GPU testing, configs we previously assumed would not be possible to
-  replicate in GA. The new GPU CI configs test Chapel's CUDA and ROCm
-  codeg eneration and runtime support, without requiring real GPU
-  resources. Additionally, we've added basic testing of supported
-  FreeBSD versions and 32-bit Linux in VMs. As of the 2.11 release,
-  our GA suite's coverage is essentially equivalent to that of the
-  long-running internal CI system the project has historically relied
-  on.
+  existing configurations to ensure broader coverage.
+
+  Notabaly, we've also added minimal testing of our Slurm launchers
+  and full simulated GPU testing, configurations we previously assumed
+  would not be possible to replicate in GA. The new GPU CI configs
+  test Chapel's CUDA and ROCm codeg eneration and runtime support,
+  without requiring real GPU resources. Additionally, we've added
+  basic testing of supported FreeBSD versions and 32-bit Linux in
+  VMs. As of the 2.11 release, our GA suite's coverage is essentially
+  equivalent to that of the long-running internal-to-HPE testing
+  framework the project has historically relied upon.
 
   We also added testing that Chapel's supporting Python scripting
-  (such as printchplenv) works on all Python versions back to the
+  (such as `printchplenv`) works on all Python versions back to the
   minimum we claim to support (currently 3.5). This was previously a
   gap in our testing, and revealed several backwards compatibility
   issues that we've now resolved.
@@ -424,36 +437,41 @@ p4.sayHello();
 
   We spent a great deal of effort improving our testing infastrucure
   to make it more usable and reliable. One of the ways we did this was
-  improve the reporting of failures, making it easier for developers
-  to understand what went wrong.
+  by improving the reporting of failures, making it easier for
+  developers to understand what went wrong.
 
-  We have a great deal of tests that take too long to run on each PR
-  and so run each night. On failures, a nightly report shows up on
-  https://chapel.discourse.group/c/notifications/nightly-testing/.
-  Previously, this report just looked like a list of failures, which
-  links to the corresponding jobs. Diagnosing what the problem was
-  could be quite painful and required navigating through many pages of
-  logs to understand the root cause.
+  We had a large number of tests that took too long to run on each PR,
+  so those are run each night instead. On failures, a nightly report
+  shows up [on
+  Discourse](https://chapel.discourse.group/c/notifications/nightly-testing/).
+  Previously, this report just looked like a list of failures, with
+  links to the corresponding jobs:
 
   ![OldEmail](./OldEmail.png)
 
+  Diagnosing what the problem was could be quite painful and required
+  navigating through many pages of logs to understand the root cause.
+  Moreover, the mails themselves did not encode much information about
+  the failures, so information was lost once the GitHub logs were
+  recycled.
+
   One of the ways we improved the report was by showing the actual
-  failures directly in the email. Combined with also showing the PRs
-  merged since the last CI run, developers can quickly identify the
-  breaking change and take appropriate action.
+  failures directly in the email. In combination, we also added a list
+  of the PRs merged since the last CI run, enabling developers to
+  quickly identify the breaking change and take appropriate action.
 
   ![FailuresAndPRs](./FailuresAndPRs2.png)
 
   If more detail on the exact nature of the failure is needed,
-  developers can still open up the logs and investigate further. We
-  added direct parsing of the logs to highlight exactly the failing
-  tests, for example this failure was caused by a codegen issue that
-  only surfaces when GCC is the backend compiler.
+  developers can still open up the GitHub logs and investigate
+  further. We added direct parsing of the logs to highlight exactly
+  the failing tests.  For example this failure was caused by a codegen
+  issue that only surfaces when GCC is the backend compiler:
 
   ![FullFailure](./FullFailure2.png)
 
-  Not all failures are developer created. Some failures can come from
-  factors outside of our control, like network connectibity issues,
+  Not all failures are developer-created. Some failures can come from
+  factors outside of our control, like network connectivity issues,
   resource limitations, or infrastructure failures. These are
   typically harder to diagnose, but we expanded the test report to
   help developers quickly identify and disregard such failures.
@@ -463,39 +481,41 @@ p4.sayHello();
   ![TimeLimit](./TimeLimit.png)
 
 
-  Another way to improve nightly tests is to make sure, as much as
-  possible, failures never even make it onto main. Ideally, the entire
-  CI would run before any change can be checked in. However, thats not
-  practical given the large amount of tests we have, so we run a
-  focused subset of tests on each PR to catch obvious issues early. We
-  greatly expanded these tests to cover many of the common failure
-  scenarios. Pre-merge testing now covers a significant portion of the
-  test suite and covers many portability configurations, which
+  Another way to improve nightly tests is to make sure, to the extent
+  possible, failures never even make it onto `main`. Ideally, the
+  entire CI would run before any change is checked in. However, that's
+  not practical given the large number of tests we have (18,000+), so
+  we run a focused subset of tests on each PR to catch obvious issues
+  early. We greatly expanded these tests to cover many of the common
+  failure scenarios. Pre-merge testing now covers a significant
+  portion of the test suite and many portability configurations, which
   prevents most errors from making it onto main.
 
   ![MergeQueue](./MergeQueue.png)
 
-  Pre-merge testing now checks all 3 supported communication layers,
-  both compiler backends, basic GPU testing, full OS portability, all
-  supported GCC/LLVM compiler versions, and more.
+  Pre-merge testing now checks all three supported communication
+  layers, both compiler back-ends, basic GPU testing, full OS
+  portability, all supported GCC/LLVM compiler versions, and more.
 
   Since we now gate merging changes based on the success of tests, it
-  is essential that testing is robust. Soradic failures create noise
+  is essential that testing is robust. Sporadic failures create noise
   and can block development. Even when primarily only running nightly
   tests, sporadic errors are annoying and can cause developers to
   mistakenly disregard legitimate issues. Chapel has had many such
-  sporadic failures in the past, but the resource constrained GitHub
+  sporadic failures in the past, but the resource-constrained GitHub
   Actions environment made many such failures more prevalent and
-  pre-merge testing turned it into a real blocking issue. To this end,
-  we invested significant effort into identifying and mitigating
-  sources of sporadic failures. This included many infastructure
-  related tricks, like caching remote dependencies to avoid network
-  issues, but also many real bug fixes for underlying causes of
-  sporadic failures, like race conditions in the test suite and core
-  Chapel libraries/runtimes.
+  pre-merge testing turned it into a real blocking issue.
 
-  All of this results in the new release being even more robust and
-  reliable for developers and users alike!
+  To that end, we invested significant effort into identifying and
+  mitigating sources of sporadic failures. This included many
+  infastructure-related tricks, like caching remote dependencies to
+  avoid network issues.  However, we also found and fixed many real
+  bugs that were underlying causes of sporadic failures, like race
+  conditions in the test suite and Chapel's core libraries and
+  runtime.
+
+  All of these changes result in Chapel 2.11 being even more robust
+  and reliable for developers and users alike!
 
 
   ### For More Information
@@ -507,5 +527,7 @@ p4.sayHello();
   other [community forums](https://chapel-lang.org/forums/).  We're
   always interested in hearing more about how we can make the Chapel
   language, libraries, implementation, and tools more useful to you.
+  And if you live in the vicinity of a Chapel developer, be sure to
+  meet up with them and celebrate this 20th anniversary release!
 
 */
