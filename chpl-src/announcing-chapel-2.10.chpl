@@ -4,6 +4,7 @@
 // tags: ["Language Features", "DevOps"]
 // series: ["Release Announcements"]
 // date: 2026-09-24
+// hidden_from_front_page_news: true
 /*
 
   The Chapel developer community is pleased to announce the release of
