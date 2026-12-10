@@ -9,10 +9,21 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - chapel/chapel:nightly
+          - chapel/chapel-gasnet:nightly
+        lib-pic: [none] # TODO: add 'pic' once supported
+        target-compiler: [llvm, gnu]
     container:
-      image: chapel/chapel:nightly
+      image: ${{ matrix.image }}
+    env:
+      CHPL_LIB_PIC: ${{ matrix.lib-pic }}
+      CHPL_TARGET_COMPILER: ${{ matrix.target-compiler }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run blog tests
         run: |
           start_test --parallel 4 --parallel-sub_test 4 --allow-unsafe-parallel content/ chpl-src/
