@@ -25,8 +25,8 @@
   their ongoing, excellent feedback.  Version 0.4 predated so many key
   advances that feel fundamental to Chapel releases today, from
   nightly performance testing, to online documentation; the use of
-  LLVM, `git`, and GitHub; modern CI; Homebrew, Spack and Docker
-  formulas; Linux packages; [HPSF
+  LLVM, `git`, and GitHub; modern CI; Docker, Homebrew, Spack, and
+  Linux packages; GPU support; [HPSF
   membership](https://hpsf.io/blog/2025/hpsf-welcomes-chapel/);
   [developer tools]({{< relref "tags/tools" >}}); and so many other
   things over the intervening two decades.
@@ -68,8 +68,7 @@
     loading](#dynamic-loading-improvements) parallel Chapel libraries
 
   * Improvements to [our GitHub Actions-based
-    testing](#github-actions-testing) in support of community
-    developers
+    testing](#github-actions-testing) in support of open development
 
   Other notable highlights of Chapel 2.11 not covered in this article
   include:
@@ -170,7 +169,7 @@
   Now let's write an application to use the library above.  We start
   by using the `Common` module to get the definitions of the classes,
   the `CTypes` module to get the `c_ptr` type, and the
-  `DynamicLibrary` module in order to load the library:
+  `DynamicLibrary` module to load the library:
 
 */
 
@@ -187,12 +186,12 @@ use Common, CTypes, DynamicLibrary;
   reactions to the previous prototype.
 
   As an example of how the API has improved, in prior releases, users
-  had to manually compute a path when loading a library file,
-  including the specification of a platform-specific extension like
-  `.so` or `.dylib`.  In the new Chapel 2.11 module, the OS-specific
-  details are handled by the free-standing `load()` procedure, which
-  reduces boilerplate.  It will automatically compute the full path to
-  the library, including the OS-specific extension and an optional
+  had to supply a complete path when loading a library file, including
+  the specification of a platform-specific extension like `.so` or
+  `.dylib`.  In the new Chapel 2.11 module, the OS-specific details
+  are handled by the free-standing `load()` procedure, which reduces
+  boilerplate.  It automatically computes the full path to the
+  library, including the OS-specific extension and an optional
   user-specified directory:
 
 */
@@ -202,7 +201,7 @@ var lib = load('Library', directory='./lib');
 /*
 
   Next, we compute the procedure types that we want to invoke, and use
-  them to retrieve the exported procedures from the library by name:
+  them to retrieve the library's exported procedures by name:
 
 */
 
@@ -217,11 +216,11 @@ const prepareClass = lib.retrieve('prepareClass', prepareClassType),
   #### Using Classes Across Programs
 
   Since both the library and the application have access to the class
-  definitions, it's possible to create an instance of the class in one
-  Chapel program, and then pass it to a distinct Chapel program and
-  invoke methods on it there. As the following example shows, this
-  works even when the dynamic type of the class instance differs from
-  its static type, requiring virtual method dispatch.
+  definitions, it's possible to create a class instance in one Chapel
+  program, pass it to a distinct Chapel program, and invoke methods on
+  it there. As the following example shows, this works even when the
+  dynamic type of the class instance differs from its static type,
+  requiring dynamic casts and/or virtual method dispatch.
 
   We start by creating four class instances, two allocated using our
   library's exported procedure, and two directly in the application
@@ -239,8 +238,8 @@ const p1 = prepareClass(false): unmanaged BaseClass?,
   Note that all four instances have a static type of `BaseClass`,
   though `p2` and `p4` have a dynamic type of `DerivedClass`.  In
   addition, because the externally created instances were returned as
-  pointers, they end up being nilable classes since we don't know
-  whether the pointer will be `NULL`.
+  pointers, they end up being nilable classes since the pointers'
+  values could be `NULL`.
 
   Next, we use our library's other exported routine to invoke
   `sayHello()` on each class object by converting it to a pointer:
@@ -280,11 +279,11 @@ p4.sayHello();
 
   A nice feature improvement in Chapel 2.11 occurs at runtime to
   prevent simple mistakes.  A dynamically loaded Chapel library now
-  issues an error when its build configuration fails to match that of
+  throws an error when its build configuration fails to match that of
   the host Chapel program or the Chapel runtime.  As an example, if we
-  built our library using Chapel's bundled `jemalloc` memory option
-  but the application with `cstdlib`, we'd get the following error
-  message when attempting to load the library:
+  were to build our library using Chapel's bundled `jemalloc` memory
+  option but the application with `cstdlib`, we'd get the following
+  error message when attempting to load the library:
 
   ```terminal
   Application.chpl:150: warning: Cannot load Chapel library because of a build constant mismatch: CHPL_TARGET_JEMALLOC='bundled' versus a runtime value of 'none'
@@ -293,25 +292,26 @@ p4.sayHello();
   ```
 
   This is a huge improvement over the Chapel 2.10 behavior where the
-  application would just blow up in unpredictable ways.
+  application would blow up in unpredictable ways.
 
   When the library, application, and runtime configurations do match,
   our program runs as expected:
 
   {{< console fname="announcing-chapel-2.11.good" >}}
 
-  Note that regardless of which Chapel program allocates a class
-  object and which calls `sayHello()`, the correct output is produced.
+  Note that regardless of which Chapel program allocates the class
+  objects and which calls `sayHello()`, the correct output is
+  produced.
 
-  All together, these features increase the flexibility and usefulness
-  of Chapel's dynamic loading support, allowing more complex
-  interactions between separately compiled Chapel programs and
-  libraries through the use of class hierarchies.
+  All together, these features increase the flexibility and utility of
+  Chapel's dynamic loading support, allowing more complex interactions
+  between separately compiled Chapel programs and libraries through
+  the use of class hierarchies.
 
 
   ### GitHub Actions Testing
 
-  In the 2.11 release cycle, we have made significant improvements to
+  In the 2.11 release cycle, we've made significant improvements to
   the [GitHub Actions-based CI we established in
   2.10](https://chapel-lang.org/blog/posts/announcing-chapel-2.10/#expanded-github-actions-testing).
   These efforts mostly fall into three areas: improved performance,
@@ -335,11 +335,11 @@ p4.sayHello();
   the merge queue, as well as in shortening the feedback loop on
   per-commit runs from ~20 to ~10 minutes.
 
-  {{< details summary="(**However, that first attempt didn't quite succeed... read on for details)**" >}}
+  {{< details summary="(**However, our first attempt didn't quite succeed... click for details)**" >}}
 
   After merging the use of `ccache`, we soon noticed that the
   performance gains observed on that PR were mostly absent from future
-  runs. The problem was in how we managed caching (in GA) the
+  runs. The problem was in how we managed caching (in GA) of the
   compilation results saved by `ccache` in `~/.ccache`; despite high
   hit rates in restoring that directory, `ccache` itself was getting
   almost no hits in a typical run.  We resolved this by making two
@@ -356,18 +356,18 @@ p4.sayHello();
      run. Since [GA caches are scoped by
      branch](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache),
      only caches from runs on the `main` branch can be re-used in
-     other runs anyways; savings results from PR runs caused those to
-     be evicted, by caches which could not be used in other runs
-     anyways.
+     other runs anyway; savings results from PR runs caused those to
+     be evicted by caches that could not be used in other runs
+     anyway.
 
-  These changes finally brought the performance improvements expected
-  from using `ccache` to all our runs. Additionally, change (2)
-  improved the hit rate for other uses of caching in our GA jobs. We
-  rely on caching of dependencies that need to be downloaded and
-  installed over the network, which are a source of unreliability and
-  a big time sink. Fixing our cache strategy finally made that caching
-  effective, making runs that install external dependencies faster and
-  more reliable.
+  These changes extended the performance improvements expected from
+  using `ccache` to all our runs. Additionally, change 2 improved
+  the hit rate for other uses of caching in our GA jobs. We rely on
+  caching of dependencies that need to be downloaded and installed
+  over the network, which are a source of unreliability and a big time
+  sink. Fixing our cache strategy finally made that caching effective,
+  making runs that install external dependencies faster and more
+  reliable.
 
   {{</details>}}
 
@@ -393,14 +393,14 @@ p4.sayHello();
     directories into subdirectories (which can then be divided across
     child jobs) to additional directories.
 
-  - Kicking off child jobs that contain more tests earlier. This means
+  - Starting child jobs that contain more tests earlier. This means
     when we don't have enough runners for every child job to run in
     parallel, we avoid starting a big job late in the run and creating
     a long tail.
 
-  - Enabling running directories with custom `sub_test` files in
-    parallel.  Previously we conservatively ran all ~30 of these in
-    serial at the start of the run, in case they could have child
+  - Enabling directories with custom `sub_test` files to run in
+    parallel.  Previously we conservatively ran all ~30 of these
+    serially at the start of the run, in case they could have child
     directories that depend on the parent making some changes to the
     environment or file system first. We were able to loosen this
     restriction by manually verifying that this was not relied upon
@@ -422,13 +422,14 @@ p4.sayHello();
 
   Notabaly, we've also added minimal testing of our Slurm launchers
   and full simulated GPU testing, configurations we previously assumed
-  would not be possible to replicate in GA. The new GPU CI configs
-  test Chapel's CUDA and ROCm codeg eneration and runtime support,
-  without requiring real GPU resources. Additionally, we've added
-  basic testing of supported FreeBSD versions and 32-bit Linux in
-  VMs. As of the 2.11 release, our GA suite's coverage is essentially
-  equivalent to that of the long-running internal-to-HPE testing
-  framework the project has historically relied upon.
+  would not be possible to replicate in GA. The new GPU CI
+  configurations test Chapel's CUDA and ROCm code generation and
+  runtime support, without requiring real GPU resources. Additionally,
+  we've added basic testing of supported FreeBSD versions and 32-bit
+  Linux in VMs. As of the 2.11 release, our GA suite's coverage is
+  essentially equivalent to that of the long-running internal-to-HPE
+  correctness testing framework that the project has historically
+  relied on.
 
   We also added testing that Chapel's supporting Python scripting
   (such as `printchplenv`) works on all Python versions back to the
@@ -452,7 +453,7 @@ p4.sayHello();
 
   ![OldEmail](./OldEmail.png)
 
-  Diagnosing what the problem was could be quite painful and required
+  Diagnosing the problem's source could be quite painful and required
   navigating through many pages of logs to understand the root cause.
   Moreover, the mails themselves did not encode much information about
   the failures, so information was lost once the GitHub logs were
@@ -461,20 +462,20 @@ p4.sayHello();
   One of the ways we improved the report was by showing the actual
   failures directly in the email. In combination, we also added a list
   of the PRs merged since the last CI run, enabling developers to
-  quickly identify the breaking change and take appropriate action.
+  quickly identify the breaking change and take appropriate action:
 
   ![FailuresAndPRs](./FailuresAndPRs.png)
 
   If more detail on the exact nature of the failure is needed,
   developers can still open up the GitHub logs and investigate
-  further. We added direct parsing of the logs to highlight exactly
+  further. We added direct parsing of the logs to precisely highlight
   the failing tests.  For example this failure was caused by a codegen
   issue that only surfaces when GCC is the backend compiler:
 
   ![FullFailure](./FullFailure.png)
 
   Not all failures are developer-created. Some failures can come from
-  factors outside of our control, like network connectivity issues,
+  factors outside our control, like network connectivity issues,
   resource limitations, or infrastructure failures. These are
   typically harder to diagnose, but we expanded the test report to
   help developers quickly identify and disregard such failures.
@@ -484,15 +485,16 @@ p4.sayHello();
   ![TimeLimit](./TimeLimit.png)
 
 
-  Another way to improve nightly tests is to make sure, to the extent
-  possible, failures never even make it onto `main`. Ideally, the
-  entire CI would run before any change is checked in. However, that's
-  not practical given the large number of tests we have (18,000+), so
-  we run a focused subset of tests on each PR to catch obvious issues
-  early. We greatly expanded these tests to cover many of the common
-  failure scenarios. Pre-merge testing now covers a significant
+  Another way to improve nightly tests is to make sure that, to the
+  extent possible, failures never even make it onto `main`. Ideally,
+  the entire CI would run before any change is checked in. However,
+  that's not practical given the large number of tests and
+  configurations we have (18,000+ tests x dozens of configurations),
+  so we run a focused subset of tests on each PR to catch obvious
+  issues early. We greatly expanded these tests to cover many of the
+  common failure scenarios. Pre-merge testing now covers a significant
   portion of the test suite and many portability configurations, which
-  prevents most errors from making it onto main.
+  prevents most errors from making it onto `main`.
 
   ![MergeQueue](./MergeQueue.png)
 
@@ -507,14 +509,14 @@ p4.sayHello();
   mistakenly disregard legitimate issues. Chapel has had many such
   sporadic failures in the past, but the resource-constrained GitHub
   Actions environment made many such failures more prevalent and
-  pre-merge testing turned it into a real blocking issue.
+  enabling pre-merge testing turned them into real blocking issues.
 
-  To that end, we invested significant effort into identifying and
+  To that end, we invested significant effort toward identifying and
   mitigating sources of sporadic failures. This included many
   infastructure-related tricks, like caching remote dependencies to
   avoid network issues.  However, we also found and fixed many real
   bugs that were underlying causes of sporadic failures, like race
-  conditions in the test suite and Chapel's core libraries and
+  conditions in the test suite as well as Chapel's core libraries and
   runtime.
 
   All of these changes result in Chapel 2.11 being even more robust
@@ -530,6 +532,7 @@ p4.sayHello();
   other [community forums](https://chapel-lang.org/forums/).  We're
   always interested in hearing more about how we can make the Chapel
   language, libraries, implementation, and tools more useful to you.
+
   And if you live in the vicinity of a Chapel developer, be sure to
   meet up with them and celebrate this 20th anniversary release!
 
