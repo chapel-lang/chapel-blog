@@ -491,12 +491,13 @@ p4.sayHello();
   extent possible, failures never even make it onto `main`. Ideally,
   the entire CI would run before any change is checked in. However,
   that's not practical given the large number of tests and
-  configurations we have (18,000+ tests x dozens of configurations),
-  so we run a focused subset of tests on each PR to catch obvious
-  issues early. We greatly expanded these tests to cover many of the
-  common failure scenarios. Pre-merge testing now covers a significant
-  portion of the test suite and many portability configurations, which
-  prevents most errors from making it onto `main`.
+  configurations we have (18,000+ tests x a few hundred
+  configurations), so we run a focused subset of tests on each PR to
+  catch obvious issues early. We greatly expanded these tests to cover
+  many of the common failure scenarios. Pre-merge testing now covers a
+  significant portion of the test suite and many portability
+  configurations, which prevents most errors from making it onto
+  `main`.
 
   {{< figure class="fullwide" src="MergeQueue.png" >}}
 
