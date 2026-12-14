@@ -368,8 +368,6 @@
     "references": [
       [[[1,5],[1,19]],"https://chapel-lang.org/docs/modules/packages/DynamicLoading.html"],
       [[[1,21],[1,27]],"https://chapel-lang.org/docs/modules/standard/CTypes.html"],
-      [[[3,13],[3,19]],"https://chapel-lang.org/docs/modules/packages/DynamicLoading.html#DynamicLoading.binary"],
-      [[[3,20],[3,24]],"https://chapel-lang.org/docs/modules/packages/DynamicLoading.html#DynamicLoading.binary.load"],
       [[[4,43],[4,48]],"https://chapel-lang.org/docs/modules/standard/CTypes.html#CTypes.c_int"],
       [[[4,53],[4,58]],"https://chapel-lang.org/docs/modules/standard/CTypes.html#CTypes.c_int"],
       [[[4,61],[4,66]],"https://chapel-lang.org/docs/modules/standard/CTypes.html#CTypes.c_int"],
