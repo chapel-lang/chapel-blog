@@ -15,7 +15,7 @@ jobs:
         image:
           - chapel/chapel:nightly
           - chapel/chapel-gasnet:nightly
-        lib-pic: [none] # TODO: add 'pic' once supported
+        lib-pic: [none, pic]
         target-compiler: [llvm, gnu]
     container:
       image: ${{ matrix.image }}
