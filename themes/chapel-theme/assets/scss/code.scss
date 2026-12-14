@@ -19,6 +19,16 @@ $code-color-comment: grey;
     margin: 0;
 }
 
+.code-version {
+    text-align: right;
+
+    .tooltip {
+        position: relative;
+        right: auto;
+        margin: 0 0.5rem;
+    }
+}
+
 code, pre.code {
   font-family: $font-code;
   padding: 0 0.25rem 0 0.25rem;

@@ -6,7 +6,7 @@
     <details {{- if $open }} open {{ end }}>
         <summary class="file-header">
             <a href={{ $dynamic_path }} download="{{ .Get "fname" }}">{{ .Get "fname" }}</a>
-            {{ partial "version-tooltip.html" . }}
+            {{ partial "version-tooltip.html" (dict "page" .Page "lang" (.Get "lang")) }}
         </summary>
         {{ $file := readFile $static_path | safeHTML }}
         {{ highlight $file (.Get "lang") "lineNos=true"}}

@@ -1,0 +1,4 @@
+{{- with partial "version-tooltip.html" (dict "page" .Page "lang" .Type) -}}
+    <div class="code-version">{{ . }}</div>
+{{- end -}}
+{{- (transform.HighlightCodeBlock . (dict "code" (printf "%s\n" .Inner))).Wrapped -}}

@@ -142,7 +142,9 @@ def gen_md(pieces, chapelfile, **kwargs):
         if kind == 'title':
             front_matter.append('title: "{0}"'.format(content[0]))
         elif kind == 'frontmatter':
-            front_matter.extend(content)
+            # Quote chplVersion properly
+            front_matter.extend(re.sub(r'''^(\s*chplVersion:)\s*['"]?([^'"\s]+)['"]?\s*$''', r'\1 "\2"', line)
+                                for line in content)
         elif kind == 'prose':
             output.extend(content)
         elif kind == 'code':
