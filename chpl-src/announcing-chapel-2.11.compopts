@@ -1,1 +1,1 @@
--M modules/announcing-chapel-2.11 --lib-pic=pic --no-builtin-runtime
+-M ../content/posts/announcing-chapel-2.11/code/ --lib-pic=pic --no-builtin-runtime
