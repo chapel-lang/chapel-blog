@@ -1,10 +1,22 @@
 #!/usr/bin/env python3
 
 import os
+import re
+import subprocess
+import sys
 
 ok_comm = os.getenv("CHPL_COMM") == "gasnet" or \
           os.getenv("CHPL_COMM") == "none"
 ok_pic = os.getenv("CHPL_LIB_PIC") == "pic"
 ok = ok_comm and ok_pic
+
+if ok:
+    compiler = os.path.join(os.environ["CHPL_HOME"], "bin",
+                            os.environ["CHPL_HOST_BIN_SUBDIR"], "chpl")
+    version_output = subprocess.check_output([compiler, "--version"], text=True)
+    version = re.match(r"chpl version (\d+)\.(\d+)\.\d+", version_output)
+    if version is None:
+        sys.exit(f"Could not parse Chapel version from {compiler} --version: {version_output!r}")
+    ok = (int(version[1]), int(version[2])) <= (2, 10)
 
 print(not ok)

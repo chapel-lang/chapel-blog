@@ -4,6 +4,7 @@
 // tags: ["Language Features", "DevOps"]
 // series: ["Release Announcements"]
 // date: 2026-09-24
+// chplVersion: 2.10
 /*
 
   The Chapel developer community is pleased to announce the release of
