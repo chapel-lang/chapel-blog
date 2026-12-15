@@ -5,6 +5,7 @@
 // series: ["Release Announcements"]
 // date: 2026-09-24
 // hidden_from_front_page_news: true
+// chplVersion: 2.10
 /*
 
   The Chapel developer community is pleased to announce the release of
