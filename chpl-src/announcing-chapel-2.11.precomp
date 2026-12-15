@@ -3,7 +3,7 @@
 
 chpl=$3
 chpl_home=$($chpl --print-chpl-home)
-srcname="modules/announcing-chapel-2.11/Library.chpl"
+srcname="../content/posts/announcing-chapel-2.11/code/Library.chpl"
 
 echo Building dynamic Chapel library...
 $chpl --library --dynamic --lib-pic=pic --no-builtin-runtime $srcname
