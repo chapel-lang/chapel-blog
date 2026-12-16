@@ -5,7 +5,6 @@ date: 2026-04-21
 tags: ["Meta", "Community", "What is Chapel?"]
 summary: "The Chapel project is seeking new sources of funding—or other creative ideas for sustaining the project—in order to keep the technology going"
 authors: ["Chapel TSC"]
-featured: true
 weight: 8
 ---
 
