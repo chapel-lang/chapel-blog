@@ -122,6 +122,9 @@ def gen_md(pieces, chapelfile, **kwargs):
     for (i, (kind, content)) in enumerate(pieces):
         if kind != 'code':
             continue
+        if first_code_idx == -1:
+            first_code_idx = i
+        last_code_idx = i
         code_indices.append(i)
         new_content, anchors = extract_line_anchors(content, line_number)
 
