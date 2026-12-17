@@ -5,7 +5,7 @@
     <details>
         <summary class="file-header">
             <a href="./code/{{ $fname }}" download="{{ $fname }}">{{ $fname }}</a>
-            {{ partial "version-tooltip.html" . }}
+            {{ partial "version-tooltip.html" (dict "page" .Page "lang" (.Get "lang")) }}
         </summary>
         {{ $file := readFile $static_path | safeHTML }}
         {{ highlight $file "chpl" "lineNos=true"}}

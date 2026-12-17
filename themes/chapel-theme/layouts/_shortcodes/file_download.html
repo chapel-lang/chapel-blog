@@ -5,7 +5,7 @@
 <div class="file" data-code-type="main" data-code-path="code/{{ .Get "fname" }}" data-start-line=1>
     <div class="file-header">
         <a href={{ $dynamic_path }} download="{{ .Get "fname" }}">{{ .Get "fname" }}</a>
-        {{ partial "version-tooltip.html" . }}
+        {{ partial "version-tooltip.html" (dict "page" .Page "lang" (.Get "lang")) }}
     </div>
 
     {{ $file := readFile $static_path | safeHTML }}

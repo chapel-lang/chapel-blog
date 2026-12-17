@@ -1,0 +1,9 @@
+{{- with partial "version-tooltip.html" (dict "page" .Page "lang" .Type) -}}
+    <div class="code-version">{{ . }}</div>
+{{- end -}}
+{{- with .Attributes -}}
+    <div{{ range $name, $value := . }} {{ $name | safeHTMLAttr }}="{{ $value }}"{{ end }}>
+{{- end -}}
+{{- $options := merge (dict "lineanchors" (printf "hl-%d" .Ordinal)) .Options -}}
+{{- transform.Highlight (printf "%s\n" .Inner) .Type $options -}}
+{{- if .Attributes -}}</div>{{- end -}}
