@@ -5,7 +5,7 @@
 // series: ["Release Announcements"]
 // date: 2025-03-20
 // weight: 90
-// chplVersion: 2.4
+// chplVersion: "2.4"
 
 /*
 

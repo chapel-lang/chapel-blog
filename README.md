@@ -365,7 +365,7 @@ becoming stale, which requires effort from readers to get it running.
 // authors: ["Brad Chamberlain"]
 // date: 2022-11-30
 // draft: true
-// chplVersion: 1.33.0
+// chplVersion: "1.33.0"
 ```
 </details>
 

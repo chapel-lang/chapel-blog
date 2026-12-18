@@ -27,9 +27,15 @@ def chpl_files_in_dir(dir):
 # determine if a file has a 'chplVersion: X.X.X' line matching 'chpl_version'
 def version_matches(file_path, chpl_version):
     with open(file_path) as f:
-        if (version_line_match := re.search(r"chplVersion: (\d+\.\d+\.?\d*)", f.read())) is not None:
-            # does the version match?
-            return chpl_version == version.parse(version_line_match.group(1))
+        if (version_line_match := re.search(r"chplVersion:(.*)", f.read())) is not None:
+            if (quoted_version_match := re.search(r'"(.*)"', version_line_match.group(1))) is None:
+                print(f"[Error testing {file_path}: chplVersion numbers must be quoted to be processed correctly by our hugo code]")
+                return False
+            required_version_str = quoted_version_match.group(1).strip('"')
+            required_version = version.parse(required_version_str)
+            if chpl_version != required_version:
+                print(f"[Skipping test due to version incompatibility: {file_path}")
+            return chpl_version == required_version
         else:
             # there is no version specified, so the file should be tested
             return True
