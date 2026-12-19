@@ -10,5 +10,7 @@
 {{ $file := delimit $file "\n" }}
 
 <div data-code-type="main" data-code-section="{{$section}}" data-code-path="code/{{ .Get "fname" }}" data-start-line="{{ $start }}">
-{{ highlight $file (.Get "lang") (printf "linenos=true,lineNoStart=%d" $start)}}
+  {{ partial "version-tooltip.html" . }}
+
+  {{ highlight $file (.Get "lang") (printf "linenos=true,lineNoStart=%d" $start)}}
 </div>
