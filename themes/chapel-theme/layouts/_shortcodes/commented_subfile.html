@@ -53,5 +53,6 @@
 
 {{ $file := delimit $fileLinesOut "\n" }}
 <div data-code-type="main" data-code-section="{{$section}}">
+{{ partial "version-tooltip.html" . }}
 {{ highlight $file (.Get "lang") (printf "linenos=true,lineNoStart=%d" $start)}}
 </div>

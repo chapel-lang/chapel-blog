@@ -157,6 +157,17 @@ def gen_md(pieces, chapelfile, **kwargs):
             attrs = f'data-code-type=main,data-code-section={code_section},linenos=true,linenostart={line_number}'
             if kwargs['code_path'] is not None:
                 attrs += f',data-code-path="{kwargs["code_path"]}",data-start-line={line_number}'
+
+            chpl_version_line = next((item for item in front_matter if item.startswith('chplVersion:')), None)
+            if chpl_version_line:
+                chpl_version = chpl_version_line.removeprefix("chplVersion:").lstrip().strip('"')
+
+                output.append('<div class="tooltip">')
+                output.append('Chapel 2.10')
+                output.append('<span class="tooltiptext">Warning: this code is only tested up to Chapel version 2.10</span>')
+                output.append('</div>')
+                output.append('')
+
             output.append('```Chapel {{{}}}'.format(attrs))
             output.extend(content)
             output.append('```')
