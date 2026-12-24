@@ -340,6 +340,10 @@ System](https://chapel-lang.org/docs/developer/bestPractices/TestSystem.html)
 documentation for details, or reach out to the developer community
 iwth questions.
 
+The article's `.good` files are also made available to the `console`
+shortcode, so the expected output can be shown in the article with, for
+example, `{{< console fname="myArticle.good" >}}`.
+
 Note that an article's Chapel version can be specified in the front matter using
 the `chplVersion` tag. When set to a particular version (e.g., 1.33.0), the
 article will only be tested up to that version of Chapel. This means that

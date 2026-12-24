@@ -36,6 +36,18 @@ def generate_markdown(file, file_output_dir, options):
     with open(f"{file_output_dir}/code/{base_name}.chpl", "w") as f:
         chpl2md.main_args(chapelfiles=[file], code=True, code_path=None, options=options, out=f)
 
+def copy_good_files(file, file_output_dir, options):
+    """Copy the article's .good files next to its generated code, so that the
+    console shortcode can show them, e.g. {{< console fname="article.good" >}}.
+    """
+    base_name = os.path.basename(file).removesuffix(".chpl")
+    for (suffix, _, _) in options:
+        if suffix != '': suffix = '.' + suffix
+        good_name = base_name + suffix + ".good"
+        good_file = os.path.join(os.path.dirname(file), good_name)
+        if os.path.exists(good_file):
+            shutil.copyfile(good_file, f"{file_output_dir}/code/{good_name}")
+
 def generate_chunks_for_option(file, file_output_dir, tmpdir, option):
     print("Processing option", option)
     (suffix, compopt, execopt) = option
@@ -89,22 +101,34 @@ def process_file(file):
         generate_chunks(file, file_output_dir, options)
     print("Generating Markdown for", file)
     generate_markdown(file, file_output_dir, options)
+    copy_good_files(file, file_output_dir, options)
+
+def chpl_file_for(path):
+    """Return the article source that a changed file belongs to: the file
+    itself if it is a .chpl file, the article for a .good file, else None."""
+    if path.endswith(".chpl"): return path
+    if not path.endswith(".good"): return None
+    stem = path.removesuffix(".good")
+    # Skip the options suffix (e.g. article.1-2.good), if there is one
+    for candidate in (stem, re.sub(r"\.\d+-\d+$", "", stem)):
+        if os.path.exists(candidate + ".chpl"): return candidate + ".chpl"
+    return None
 
 class ChapelFileHandler(watchdog.events.FileSystemEventHandler):
     def on_created(self, event):
         if event.is_directory: return
-        file = event.src_path
-        if not file.endswith(".chpl"): return
+        file = chpl_file_for(event.src_path)
+        if file is None: return
 
-        print("File created:", file)
+        print("File created:", event.src_path)
         process_file(file)
 
     def on_modified(self, event):
         if event.is_directory: return
-        file = event.src_path
-        if not file.endswith(".chpl"): return
+        file = chpl_file_for(event.src_path)
+        if file is None: return
 
-        print("File modified:", file)
+        print("File modified:", event.src_path)
         process_file(file)
 
 def process_args():
